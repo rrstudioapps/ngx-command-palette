@@ -36,8 +36,29 @@ Unlike headless kits such as `@ngxpert/cmdk` / `@ngneat/cmdk`, it is a complete 
 ## Installation
 
 ```bash
+ng add @rrstudioapps/ngx-command-palette
+```
+
+The schematic installs the package, adds `provideCommandPalette()` to your application config and
+`<rr-command-palette />` (with `CommandPaletteComponent` in `imports`) to the root component. It asks two
+questions, and the defaults keep the library's own behavior:
+
+| Option     | Default   | Effect                                                                         |
+| ---------- | --------- | ------------------------------------------------------------------------------ |
+| `routes`   | `false`   | `true` writes `provideCommandPalette({ routes: true })` (a command per route). |
+| `shortcut` | `'mod+k'` | Written to the provider only when you choose a different one.                  |
+| `project`  | default   | The application to set up in a workspace with several (`--project <name>`).    |
+
+It is safe to run again: nothing that is already there is added twice. For an NgModule-based app, or a root
+component it cannot edit safely, it changes nothing and prints the two manual steps below.
+
+**Manual installation.** Without the schematic:
+
+```bash
 npm install @rrstudioapps/ngx-command-palette
 ```
+
+then follow the [Quick start](#quick-start-5-minutes).
 
 Requires Angular 21 or 22 (`@angular/core`, `@angular/common`, `@angular/router`).
 
@@ -45,7 +66,7 @@ Requires Angular 21 or 22 (`@angular/core`, `@angular/common`, `@angular/router`
 
 ## Quick start (5 minutes)
 
-**1. Configure it** (optional: without this call the defaults are used).
+`ng add` does steps 1 and 2 (without the example commands). **1. Configure it** (optional: without this call the defaults are used).
 
 ```ts
 // app.config.ts

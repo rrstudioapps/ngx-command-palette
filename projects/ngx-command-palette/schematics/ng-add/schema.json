@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "NgxCommandPaletteNgAdd",
+  "title": "ngx-command-palette ng add",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "Application of the workspace to set up.",
+      "$default": { "$source": "projectName" }
+    },
+    "routes": {
+      "type": "boolean",
+      "description": "Build a command for every route of the router configuration (provideCommandPalette({ routes: true })).",
+      "default": false,
+      "x-prompt": "Build a palette command for every route of your router configuration?"
+    },
+    "shortcut": {
+      "type": "string",
+      "description": "Keyboard shortcut that toggles the palette. 'mod' is ⌘ on macOS and Ctrl elsewhere.",
+      "default": "mod+k",
+      "x-prompt": "Keyboard shortcut that toggles the palette ('mod+k' is ⌘K on macOS and Ctrl+K elsewhere):"
+    }
+  },
+  "required": []
+}

@@ -16,7 +16,7 @@ The demo imports the library from `projects/ngx-command-palette/src`, so changes
 ```bash
 npm run lint        # ESLint and the Prettier check
 npm run typecheck
-npm test
+npm test           # library (Vitest) and the ng add schematic
 npm run build
 ```
 

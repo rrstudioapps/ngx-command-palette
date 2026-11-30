@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-11-30
+
+### Added
+
+- `ng add @rrstudioapps/ngx-command-palette`: installs the package, adds `provideCommandPalette()` to the application config and `<rr-command-palette />` (with `CommandPaletteComponent` in `imports`) to the root component of a standalone app, with an inline template or a template file. Options: `routes` (default `false`), `shortcut` (default `'mod+k'`, written only when different) and `project`. Running it again adds nothing twice; an NgModule-based app or a root component it cannot edit is left untouched, with the two manual steps printed. No change to the library API and no new runtime dependency (the schematic only runs in the Angular CLI).
+
 ## [1.1.5] - 2026-11-30
 
 ### Added

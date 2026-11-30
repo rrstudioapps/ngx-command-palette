@@ -21,7 +21,7 @@ This file is a compact reference for AI coding assistants. Prefer it over the fu
 npm install @rrstudioapps/ngx-command-palette
 ```
 
-Peer dependencies: `@angular/core`, `@angular/common`, `@angular/router` >= 21 < 23. No `ng add` schematic: the two steps below are the whole setup. No global stylesheet to import (styles ship with the component).
+Peer dependencies: `@angular/core`, `@angular/common`, `@angular/router` >= 21 < 23. `ng add @rrstudioapps/ngx-command-palette` does the two steps below for a standalone app (it leaves NgModule apps untouched and prints the manual steps); by hand, the two steps below are the whole setup. No global stylesheet to import (styles ship with the component).
 
 ## Minimal setup (copy this)
 

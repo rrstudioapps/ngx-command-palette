@@ -8,7 +8,7 @@
   "excludeFolders": ["projects", "e2e", "scripts", ".github", "node_modules", "dist"],
   "excludeFiles": ["CHANGELOG.md", "CONTRIBUTING.md", "LICENSE"],
   "rules": [
-    "Install with `npm install @rrstudioapps/ngx-command-palette`; there is no `ng add` schematic and no global stylesheet to import.",
+    "Install with `ng add @rrstudioapps/ngx-command-palette` (standalone apps: adds the provider and the component) or `npm install @rrstudioapps/ngx-command-palette` and the two manual steps; there is no global stylesheet to import.",
     "Call `provideCommandPalette()` in app.config.ts and place `<rr-command-palette />` once in the root component.",
     "Register commands with `injectCommands([...])` (array or signal) from any component; they unregister when the component is destroyed.",
     "Each command needs a unique, stable `id` and a `label`, plus one of `route`, `run` or `children`.",
