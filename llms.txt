@@ -1,0 +1,187 @@
+# ngx-command-palette
+
+> Accessible ⌘K / Ctrl+K command palette for Angular 21 and 22 (npm: `@rrstudioapps/ngx-command-palette`, MIT). Data-driven: you register commands as plain objects (or signals of them) and drop one `<rr-command-palette />` in the root component; the library provides the dialog, the keyboard shortcut, fuzzy search, sections, recents, async providers, sub-palettes, theming and accessibility. Standalone, signals, zoneless-ready, SSR-safe, no runtime dependencies besides Angular (and `tslib`). Not based on Angular CDK or rxjs.
+
+This file is a compact reference for AI coding assistants. Prefer it over the full README when generating code.
+
+- Full docs: https://github.com/rrstudioapps/ngx-command-palette#readme
+- Live demo: https://rrstudio.app/command-palette/
+- Changelog: https://github.com/rrstudioapps/ngx-command-palette/blob/main/CHANGELOG.md
+- Migrating from @ngxpert/cmdk or @ngneat/cmdk: https://github.com/rrstudioapps/ngx-command-palette/blob/main/docs/migrating-from-cmdk.md
+
+## When to use it
+
+- An Angular app needs a ⌘K / Ctrl+K "search everything / run anything" palette (navigation, actions, API search).
+- It is a complete component, not a headless kit: no need to build a dialog, wire a shortcut or write the filtering.
+- Pick a headless library instead only if you need full control of the markup of every part of the palette (here you can still template items and the empty state, and restyle everything with CSS variables).
+
+## Install
+
+```bash
+npm install @rrstudioapps/ngx-command-palette
+```
+
+Peer dependencies: `@angular/core`, `@angular/common`, `@angular/router` >= 21 < 23. No `ng add` schematic: the two steps below are the whole setup. No global stylesheet to import (styles ship with the component).
+
+## Minimal setup (copy this)
+
+```ts
+// app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideCommandPalette } from '@rrstudioapps/ngx-command-palette';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter(routes), provideCommandPalette()], // options are optional
+};
+```
+
+```ts
+// app.ts (root component): place the palette ONCE
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { CommandPaletteComponent, injectCommands } from '@rrstudioapps/ngx-command-palette';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, CommandPaletteComponent],
+  template: `<router-outlet /><rr-command-palette />`,
+})
+export class App {
+  constructor() {
+    injectCommands([
+      { id: 'home', label: 'Home', group: 'Navigation', route: '/' },
+      { id: 'settings', label: 'Settings', group: 'Navigation', route: '/settings', keywords: ['preferences'] },
+      { id: 'theme', label: 'Toggle theme', icon: '🌓', run: () => toggleTheme() },
+    ]);
+  }
+}
+```
+
+Press ⌘K (macOS) or Ctrl+K. Commands registered with `injectCommands` in any component exist only while that component is alive (they unregister on destroy).
+
+## Common tasks
+
+Commands that follow component state (pass a signal or `computed`):
+
+```ts
+injectCommands(
+  computed(() =>
+    this.projects().map((p) => ({ id: `project-${p.id}`, label: `Open ${p.name}`, group: 'Projects', route: ['/projects', p.id] })),
+  ),
+);
+```
+
+Search an API (async provider; `search` may return a Promise or an Observable such as `HttpClient.get`):
+
+```ts
+injectCommandProvider({
+  id: 'customers',
+  group: 'Customers',
+  minQueryLength: 2,
+  search: (query, signal) =>
+    fetch(`/api/customers?q=${encodeURIComponent(query)}`, { signal })
+      .then((r) => r.json())
+      .then((list: Customer[]) => list.map((c) => ({ id: `customer-${c.id}`, label: c.name, description: c.email, route: ['/customers', c.id] }))),
+});
+```
+
+Every route as a command: `provideCommandPalette({ routes: true })`. Per route: `data: { commandPalette: { label, keywords } }` or `data: { commandPalette: false }`.
+
+A button that opens it:
+
+```html
+<button (click)="palette.open()">Search <kbd>{{ cp.shortcutLabel }}</kbd></button>
+<rr-command-palette #cp />
+```
+
+(`palette = inject(CommandPaletteService)`.)
+
+Sub-menu: `{ id: 'theme', label: 'Change theme', children: [{ id: 'light', label: 'Light', run: ... }, ...] }`.
+Ask for a value: `{ id: 'user', label: 'Go to user', prompt: 'User id…', run: ({ value }) => router.navigate(['/users', value]) }`.
+Global hotkey for one command: `{ id: 'save', label: 'Save', hotkey: 'mod+s', run: save }`.
+Hide by permission: `hidden: () => !auth.isAdmin()`. Pin on top: `pinned: true`.
+VS Code-style modes: `provideCommandPalette({ prefixes: [{ prefix: '>', kind: 'action' }, { prefix: '#', groups: ['Customers'] }] })`.
+Translate texts: `provideCommandPalette({ labels: { placeholder: 'Cerca…', empty: 'Nessun risultato' } })` (or a function returning labels, re-read on change).
+
+## API
+
+Exports: `provideCommandPalette`, `CommandPaletteComponent` (`<rr-command-palette>`), `CommandPaletteService`, `injectCommands`, `injectCommandProvider`, `CommandItemTemplate` (`ng-template rrCommandItem`), `CommandEmptyTemplate` (`ng-template rrCommandEmpty`), `fuzzyMatch`, `matchCommand`, `highlightSegments`, `parseShortcut`, `matchesShortcut`, `formatShortcut`, `isApplePlatform`, constants `COMMAND_PALETTE_CONFIG`, `DEFAULT_COMMAND_PALETTE_CONFIG`, `DEFAULT_COMMAND_PALETTE_LABELS`, `PINNED_SECTION_ID`, `RECENT_SECTION_ID`, and the types (`Command`, `CommandProvider`, `CommandPaletteOptions`, `CommandPaletteLabels`, …).
+
+### Command
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `string` | Required, unique and stable (used for recents). |
+| `label` | `string` | Required. Shown and searched. |
+| `group` | `string?` | Section title. |
+| `description` | `string?` | Second line, searched with lower weight. |
+| `icon` | `string \| TemplateRef?` | Emoji/text/ligature, or a template (e.g. SVG). |
+| `keywords` | `string[]?` | Extra search terms, not shown. |
+| `shortcut` | `string[]?` | Display only, e.g. `['⌘', 'S']`. |
+| `hotkey` | `string \| string[]?` | Runs the command while the palette is closed, e.g. `'mod+s'` (needs Ctrl, ⌘ or Alt). |
+| `route` + `navigationExtras` | `string \| any[]`, `NavigationExtras?` | Navigate with the Angular router… |
+| `run` | `(ctx: { query, value? }) => void \| Promise` | …or run a function. Use one of `route`, `run`, `children`. |
+| `children` | `Command[]?` | Opens a sub-palette. |
+| `prompt` | `string?` | With `run`: asks for a text value first (`ctx.value`). |
+| `disabled` | `boolean?` | Shown, not selectable. |
+| `hidden` | `boolean \| (() => boolean)?` | Not listed nor searched; a signal works. |
+| `pinned` | `boolean \| (() => boolean)?` | Listed in "Pinned" while the search is empty. |
+| `closeOnRun` | `boolean?` | Overrides `closeOnSelect` for this command. |
+
+### provideCommandPalette(options?)
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `shortcut` | `'mod+k'` | `string \| string[]`; `mod` = ⌘ on Apple, Ctrl elsewhere. |
+| `shortcutEnabled` | `true` | `boolean \| () => boolean` (signal ok). `open()` always works. |
+| `shortcutInFields` | `true` | `false`: Ctrl/⌘ shortcuts do not fire while typing in fields. |
+| `shortcutPreventDefault` | `true` | |
+| `theme` | `'auto'` | `'light' \| 'dark' \| 'auto'` (follows `prefers-color-scheme`). |
+| `position` | `'top'` | `'top' \| 'center'`. |
+| `routes` | `false` | `true` or `{ group?, filter?, describe? }`: router config → commands. |
+| `recent` | `{ max: 5, storageKey: 'rr-cp:recent' }` | `{ max?, storageKey?, rank?, storage?, enabled? } \| false`. localStorage by default, memory during SSR. |
+| `closeOnSelect` | `true` | |
+| `restoreFocus` | `true` | `boolean \| () => HTMLElement \| null`. |
+| `onOpen`, `onClose(reason)`, `onRun(command)` | none | Callbacks; errors are caught and logged. |
+| `sectionOrder` | `[]` | Section ids (`pinned`, `recent`, `g:<group>`, `p:<provider id>`) or group names. |
+| `debounceMs` | `200` | For async providers. |
+| `maxResults` | `50` | Local results for a non-empty query. |
+| `maxEmptyResults` | `100` | Commands listed while the search is empty. |
+| `filter` | fuzzy | `(query, command) => { score, indices } \| null`. |
+| `prefixes` | `[]` | `{ prefix, groups?, kind?: 'action' \| 'route', label? }[]`. |
+| `labels` | English | `Partial<CommandPaletteLabels>` or a function returning it. |
+| `showSectionLabels`, `showPrefixHints`, `showCloseHint`, `highlightMatches`, `showStatus` | `true`, `false`, `true`, `true`, `false` | UI toggles. |
+
+### CommandPaletteService
+
+Signals: `isOpen`, `query`, `loading`, `commands`, `sections`, `path`. Methods: `open(query?)`, `close()`, `toggle()`, `setQuery(q)`, `back(levels?)`, `register(commands | signal, destroyRef?)` (returns an unregister function), `registerProvider(provider, destroyRef?)`, `execute(command)`, `clearRecent()`.
+
+### CommandProvider
+
+`{ id: string; group: string; search(query, signal: AbortSignal): Promise<Command[]> | Observable<Command[]>; minQueryLength?: number (default 1); debounceMs?: number }`. The signal aborts when the query changes or the palette closes. Results keep the API order. Provider results cannot have `children`.
+
+### Templates
+
+```html
+<rr-command-palette>
+  <ng-template rrCommandItem let-command let-segments="segments" let-active="active">…</ng-template>
+  <ng-template rrCommandEmpty let-query>No results for “{{ query }}”</ng-template>
+</rr-command-palette>
+```
+
+Import `CommandItemTemplate` / `CommandEmptyTemplate` next to `CommandPaletteComponent`.
+
+## Theming
+
+CSS variables on `.rr-cp` (and `.rr-cp[data-theme='dark']`), zero-specificity defaults so any rule wins: `--rr-cp-bg`, `--rr-cp-fg`, `--rr-cp-muted`, `--rr-cp-border`, `--rr-cp-accent`, `--rr-cp-highlight`, `--rr-cp-highlight-bg`, `--rr-cp-item-active-bg`, `--rr-cp-radius`, `--rr-cp-font`, `--rr-cp-shadow`, `--rr-cp-backdrop`, `--rr-cp-input-focus-outline` and more (full table in the README). The README has ready-made mappings for Angular Material 3, PrimeNG and Bootstrap tokens. No Tailwind required.
+
+## Gotchas
+
+- Place `<rr-command-palette />` once (root component), not per page. Register commands from any component.
+- Command `id`s must be unique and stable; duplicates from providers are de-duplicated (last wins).
+- `shortcut` on a command is only a label; use `hotkey` to bind keys.
+- Route guards are not evaluated by `routes: true`: hide protected pages with `hidden` or `filter`.
+- Do not import rxjs for the library: Observables are accepted but not required.
+- Accessibility (dialog + combobox/listbox, focus trap and restore, live region, reduced motion, forced colors) is built in; no extra ARIA is needed.

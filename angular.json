@@ -83,6 +83,10 @@
               {
                 "glob": "**/*",
                 "input": "projects/demo/public"
+              },
+              {
+                "glob": "llms.txt",
+                "input": "."
               }
             ],
             "styles": ["projects/demo/src/styles.css"]

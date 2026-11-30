@@ -1,0 +1,19 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/rrstudioapps/ngx-command-palette",
+  "public_key": "pk_gztAuW8K2a5AjQYTZv2xX",
+  "projectTitle": "ngx-command-palette",
+  "description": "Accessible ⌘K / Ctrl+K command palette for Angular 21-22: fuzzy search, sections, recents, async providers, sub-palettes. Standalone, signals, zoneless, no dependencies besides Angular.",
+  "folders": [],
+  "excludeFolders": ["projects", "e2e", "scripts", ".github", "node_modules", "dist"],
+  "excludeFiles": ["CHANGELOG.md", "CONTRIBUTING.md", "LICENSE"],
+  "rules": [
+    "Install with `npm install @rrstudioapps/ngx-command-palette`; there is no `ng add` schematic and no global stylesheet to import.",
+    "Call `provideCommandPalette()` in app.config.ts and place `<rr-command-palette />` once in the root component.",
+    "Register commands with `injectCommands([...])` (array or signal) from any component; they unregister when the component is destroyed.",
+    "Each command needs a unique, stable `id` and a `label`, plus one of `route`, `run` or `children`.",
+    "Use `injectCommandProvider({ id, group, search: (query, signal) => ... })` for API search; it accepts a Promise or an Observable.",
+    "`shortcut` on a command is display only; use `hotkey` (e.g. 'mod+s') to bind keys.",
+    "Theme with CSS variables on `.rr-cp` (`--rr-cp-bg`, `--rr-cp-accent`, ...); do not wrap the palette in another dialog."
+  ]
+}

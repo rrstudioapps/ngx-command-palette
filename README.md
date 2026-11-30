@@ -8,6 +8,10 @@ An accessible **⌘K / Ctrl+K command palette for Angular**, built the Angular w
 
 **[Live demo →](https://rrstudio.app/command-palette/)**
 
+Unlike headless kits such as `@ngxpert/cmdk` / `@ngneat/cmdk`, it is a complete palette: register commands as plain objects and drop one `<rr-command-palette />` in your app; the dialog, the shortcut, fuzzy search, async results and accessibility are built in. Coming from cmdk? See the [migration guide](docs/migrating-from-cmdk.md).
+
+**Using an AI coding assistant?** Point it to [`llms.txt`](llms.txt): the whole API and setup in one compact file (also shipped in the npm package).
+
 ![ngx-command-palette demo: fuzzy search, sub-palettes, theme switch and async customer search](https://raw.githubusercontent.com/rrstudioapps/ngx-command-palette/main/docs/demo.gif)
 
 ## Features
