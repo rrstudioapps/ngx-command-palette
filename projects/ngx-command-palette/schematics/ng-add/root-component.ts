@@ -12,6 +12,9 @@ const SELECTOR = 'rr-command-palette';
 /** The project does not have a structure the schematic can edit safely: nothing is changed. */
 export class UnsupportedProjectError extends Error {}
 
+/** An NgModule-based app: the manual steps are different (AppModule instead of the application config). */
+export class NgModuleProjectError extends UnsupportedProjectError {}
+
 interface TextEdit {
   readonly start: number;
   readonly end: number;
@@ -230,11 +233,10 @@ export function planSetup(tree: Tree, mainPath: string): SetupPlan {
   const main = parse(mainPath, mainText);
   const call = bootstrapCall(main);
   if (!call) {
-    throw new UnsupportedProjectError(
-      /\bbootstrapModule\b/.test(mainText)
-        ? 'the app is NgModule-based'
-        : `${mainPath} has no bootstrapApplication() call`,
-    );
+    if (/\bbootstrapModule\b/.test(mainText)) {
+      throw new NgModuleProjectError('the app is NgModule-based');
+    }
+    throw new UnsupportedProjectError(`${mainPath} has no bootstrapApplication() call`);
   }
   const rootArg = call.arguments[0];
   if (!rootArg || !ts.isIdentifier(rootArg)) {

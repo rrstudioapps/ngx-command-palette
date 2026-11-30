@@ -184,8 +184,9 @@ bootstrapApplication(App, { providers: [] }).catch((err) => console.error(err));
       expect(output).toContain('<rr-command-palette />');
     }
 
-    it('leaves an NgModule application alone', async () => {
+    it('leaves an NgModule application alone and explains the AppModule steps', async () => {
       await expectUntouched(await workspace({ standalone: false }), /NgModule-based/);
+      expect(lines.join('\n')).toContain('In your AppModule');
     });
 
     it('leaves the project alone when the root component has an unsupported template', async () => {

@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.2.1] - 2026-11-30
+
+### Fixed
+
+- `ng add` on an NgModule-based app now prints the steps that apply there (`providers` and `imports` of `AppModule`, `<rr-command-palette />` in the root template) instead of the ones for a standalone app. Nothing else changes.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

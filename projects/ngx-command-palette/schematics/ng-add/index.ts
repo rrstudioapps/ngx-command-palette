@@ -3,7 +3,12 @@
 
 import { callRule, type Rule, type SchematicContext, type Tree } from '@angular-devkit/schematics';
 import { addRootProvider, readWorkspace } from '@schematics/angular/utility';
-import { PACKAGE_NAME, planSetup, UnsupportedProjectError } from './root-component';
+import {
+  NgModuleProjectError,
+  PACKAGE_NAME,
+  planSetup,
+  UnsupportedProjectError,
+} from './root-component';
 import type { Schema } from './schema';
 
 const DEFAULT_SHORTCUT = 'mod+k';
@@ -14,6 +19,14 @@ const MANUAL_STEPS = `Add the palette by hand, in two steps:
        providers: [provideCommandPalette()]   // import { provideCommandPalette } from '${PACKAGE_NAME}'
   2. In your root component, add CommandPaletteComponent to "imports" and <rr-command-palette />
      at the end of its template.
+More details: ${README}`;
+
+const MANUAL_STEPS_NGMODULE = `Add the palette by hand, in two steps:
+  1. In your AppModule (or the module that declares the root component), add the provider and the
+     standalone component:
+       providers: [provideCommandPalette()],   // import { provideCommandPalette } from '${PACKAGE_NAME}'
+       imports: [CommandPaletteComponent],     // import { CommandPaletteComponent } from '${PACKAGE_NAME}'
+  2. Add <rr-command-palette /> at the end of the template of your root component.
 More details: ${README}`;
 
 const USAGE = `Press ⌘K / Ctrl+K to open the palette. Register commands from any component:
@@ -121,7 +134,7 @@ export function ngAdd(options: Schema): Rule {
       logger.warn(
         `Could not set up the palette automatically: ${error.message}. Nothing was changed.`,
       );
-      logger.info(MANUAL_STEPS);
+      logger.info(error instanceof NgModuleProjectError ? MANUAL_STEPS_NGMODULE : MANUAL_STEPS);
       logger.info(USAGE);
       return tree;
     }
