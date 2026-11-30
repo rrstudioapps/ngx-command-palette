@@ -102,14 +102,39 @@ nav a.active {
   font-size: 0.875rem;
 }
 
-.sidebar-foot a {
-  color: var(--muted);
-}
-
 main {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 40px clamp(16px, 4vw, 56px);
   outline: none;
+}
+
+/* Footer of every page: pushed to the bottom when the page is short. */
+.site-foot {
+  margin-top: auto;
+  padding-top: 32px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.site-foot p {
+  margin: 0;
+  padding-top: 4px;
+}
+
+.site-foot p:first-child {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.site-foot strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.site-foot a {
+  color: var(--muted);
 }
 
 .skip {
@@ -167,10 +192,6 @@ main {
     flex-direction: row;
     margin: 0 0 0 auto;
     align-items: center;
-  }
-
-  .sidebar-foot a {
-    display: none;
   }
 
   main {

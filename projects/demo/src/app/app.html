@@ -28,12 +28,22 @@
       <button type="button" class="ghost" (click)="themeService.toggle()">
         {{ themeService.theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
       </button>
-      <a [href]="links.github" rel="noopener">GitHub</a>
-      <a [href]="links.demos">All demos</a>
     </div>
   </aside>
   <main id="main" tabindex="-1">
     <router-outlet />
+    <footer class="site-foot">
+      <p>
+        <strong>ngx-command-palette</strong> · open source, MIT license ·
+        <a [href]="links.github" rel="noopener">GitHub</a> ·
+        <a [href]="links.npm" rel="noopener">npm</a> ·
+        <a [href]="links.llms">llms.txt</a>
+      </p>
+      <p>
+        Also by rrstudio: <a [href]="links.demos">Angular dashboard templates</a> ·
+        <a [href]="links.tools">Free online tools</a>
+      </p>
+    </footer>
   </main>
 </div>
 

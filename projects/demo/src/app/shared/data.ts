@@ -113,5 +113,7 @@ export const LINKS = {
   github: 'https://github.com/rrstudioapps/ngx-command-palette',
   npm: 'https://www.npmjs.com/package/@rrstudioapps/ngx-command-palette',
   demos: 'https://rrstudio.app/',
+  tools: 'https://tools.rrstudio.app/',
+  llms: 'llms.txt',
   providentia: 'https://rrstudio.app/providentia/overview',
 };

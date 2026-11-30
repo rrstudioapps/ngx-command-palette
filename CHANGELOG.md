@@ -3,13 +3,17 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [1.1.5] - 2026-11-30
 
 ### Added
 
 - `llms.txt`: a compact reference of the setup and the whole API for AI coding assistants, shipped in the npm package and served with the demo.
 - A guide for [migrating from @ngxpert/cmdk or @ngneat/cmdk](docs/migrating-from-cmdk.md), with a comparison and a concept mapping.
 - `context7.json`, so the docs can be indexed by Context7.
+
+### Changed
+
+- Demo: a footer on every page, phone included, with links to GitHub, npm and `llms.txt`. No change to the library.
 
 ## [1.1.4] - 2026-11-26
 

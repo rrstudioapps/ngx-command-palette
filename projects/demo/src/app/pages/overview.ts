@@ -67,8 +67,6 @@ import { LINKS } from '../shared/data';
         <pre tabindex="0"><code>{{ snippet }}</code></pre>
       </article>
     </section>
-
-    <p class="more">Also by rrstudio: <a [href]="links.demos">Angular dashboard templates</a>.</p>
   `,
 })
 export default class Overview {

@@ -226,12 +226,6 @@ button.ghost {
   margin-top: 6px;
 }
 
-.more {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 .list {
   max-width: 640px;
   margin: 0;
