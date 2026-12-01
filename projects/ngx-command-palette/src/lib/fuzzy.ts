@@ -207,12 +207,8 @@ function strongEnough(match: FuzzyMatch | null, length: number): match is FuzzyM
   return !!match && length > 0 && match.score / length >= MIN_SECONDARY_QUALITY;
 }
 
-/**
- * Matches a command against the query using label, keywords and description.
- * `indices` refer to the label (empty when only keywords/description matched).
- */
-export function matchCommand(query: string, command: Command): FuzzyMatch | null {
-  const q = foldQuery(query);
+/** Best match of an already folded query in one field set: label, keywords and description. */
+function matchFields(q: string, command: Command): FuzzyMatch | null {
   const label = matchFolded(q, command.label);
   let best: FuzzyMatch | null = label;
   for (const keyword of command.keywords ?? []) {
@@ -228,4 +224,40 @@ export function matchCommand(query: string, command: Command): FuzzyMatch | null
     }
   }
   return best;
+}
+
+/**
+ * Every word of the query must match, in any order and each in whatever field it fits (label,
+ * a keyword or the description). The score is the sum of the words' scores; `indices` are the
+ * label characters found by the words.
+ */
+function matchTerms(terms: readonly string[], command: Command): FuzzyMatch | null {
+  let score = 0;
+  const found = new Set<number>();
+  for (const term of terms) {
+    const q = foldQuery(term);
+    const match = matchFields(q, command);
+    if (!match) return null;
+    // A single letter would match almost any label: it has to start a word
+    if (q.length === 1 && !strongEnough(match, 1)) return null;
+    score += match.score;
+    for (const index of match.indices) found.add(index);
+  }
+  return { score, indices: [...found].sort((a, b) => a - b) };
+}
+
+/**
+ * Matches a command against the query using label, keywords and description.
+ * `indices` refer to the label (empty when only keywords/description matched).
+ *
+ * A query of several words (`sisal applicazioni`) also matches when each word is found, in any
+ * order and in different fields. The letters-in-order match of the whole query (spaces ignored)
+ * still applies, and the better of the two wins.
+ */
+export function matchCommand(query: string, command: Command): FuzzyMatch | null {
+  const whole = matchFields(foldQuery(query), command);
+  const terms = query.split(/\s+/).filter(Boolean);
+  if (terms.length < 2) return whole;
+  const byTerms = matchTerms(terms, command);
+  return byTerms && (!whole || byTerms.score > whole.score) ? byTerms : whole;
 }

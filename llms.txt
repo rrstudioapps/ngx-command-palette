@@ -149,7 +149,7 @@ Exports: `provideCommandPalette`, `CommandPaletteComponent` (`<rr-command-palett
 | `debounceMs` | `200` | For async providers. |
 | `maxResults` | `50` | Local results for a non-empty query. |
 | `maxEmptyResults` | `100` | Commands listed while the search is empty. |
-| `filter` | fuzzy | `(query, command) => { score, indices } \| null`. |
+| `filter` | fuzzy | `(query, command) => { score, indices } \| null`. The built-in search matches several words in any order, across label, keywords and description. |
 | `prefixes` | `[]` | `{ prefix, groups?, kind?: 'action' \| 'route', label? }[]`. |
 | `labels` | English | `Partial<CommandPaletteLabels>` or a function returning it. |
 | `showSectionLabels`, `showPrefixHints`, `showCloseHint`, `highlightMatches`, `showStatus` | `true`, `false`, `true`, `true`, `false` | UI toggles. |

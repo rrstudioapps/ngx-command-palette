@@ -149,3 +149,89 @@ describe('fuzzyMatch with reused tables', () => {
     );
   });
 });
+
+describe('matchCommand with several words', () => {
+  const sisal: Command = {
+    id: 'sisal-tracking',
+    label: 'Applicazioni — SISAL — Tracking Flussi SFTP',
+    keywords: [
+      'configurazioni',
+      'applicazioni',
+      'app',
+      'log',
+      'tracking',
+      'sisal',
+      'export',
+      'documenti',
+    ],
+    run: () => undefined,
+  };
+
+  it('keeps matching the words in the order of the label', () => {
+    expect(matchCommand('applicazioni sisal', sisal)).not.toBeNull();
+  });
+
+  it('matches the words in any order', () => {
+    expect(matchCommand('sisal applicazioni', sisal)).not.toBeNull();
+    expect(matchCommand('tracking sisal', sisal)).not.toBeNull();
+    expect(matchCommand('sftp tracking applicazioni', sisal)).not.toBeNull();
+  });
+
+  it('combines words found in the label and in different keywords', () => {
+    const command: Command = {
+      id: 'x',
+      label: 'Open the console',
+      keywords: ['logs', 'server'],
+      run: () => undefined,
+    };
+    expect(matchCommand('server open', command)).not.toBeNull();
+    expect(matchCommand('server logs console', command)).not.toBeNull();
+    expect(matchCommand('app log tracking sisal', sisal)).not.toBeNull();
+  });
+
+  it('combines the label and the description', () => {
+    const command: Command = {
+      id: 'theme',
+      label: 'Toggle theme',
+      description: 'Switch between light and dark',
+      run: () => undefined,
+    };
+    expect(matchCommand('dark toggle', command)).not.toBeNull();
+  });
+
+  it('needs every word to match', () => {
+    expect(matchCommand('sisal zzz', sisal)).toBeNull();
+    expect(matchCommand('app log tracking zzz', sisal)).toBeNull();
+  });
+
+  it('highlights the label characters of all the words, in ascending order', () => {
+    const command: Command = { id: 'x', label: 'Open settings', run: () => undefined };
+    const m = matchCommand('settings open', command)!;
+    expect(m.indices).toEqual([0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12]);
+  });
+
+  it('does not let a lone letter match anywhere in the label', () => {
+    const command: Command = { id: 'x', label: 'Banana split', run: () => undefined };
+    expect(matchCommand('split n', command)).toBeNull();
+    expect(matchCommand('split b', command)).not.toBeNull();
+  });
+
+  it('ranks a label match above the same words found only in keywords', () => {
+    const inLabel: Command = { id: 'a', label: 'Sisal tracking', run: () => undefined };
+    const inKeywords: Command = {
+      id: 'b',
+      label: 'Other',
+      keywords: ['sisal', 'tracking'],
+      run: () => undefined,
+    };
+    expect(matchCommand('tracking sisal', inLabel)!.score).toBeGreaterThan(
+      matchCommand('tracking sisal', inKeywords)!.score,
+    );
+  });
+
+  it('leaves single-word queries and blank queries as they were', () => {
+    expect(matchCommand('sisal', sisal)).not.toBeNull();
+    expect(matchCommand('   ', sisal)).toEqual({ score: 0, indices: [] });
+    expect(matchCommand('zzz', sisal)).toBeNull();
+  });
+});

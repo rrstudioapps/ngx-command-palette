@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.3.0] - 2026-12-01
+
+### Changed
+
+- The built-in search matches a query of several words in any order and across fields: every word must be found in the label, a keyword or the description (`sisal applicazioni` now finds "Applicazioni — SISAL — …", and `app log tracking sisal` finds a command that has those words as keywords). Before, the whole query had to appear in order inside one single field. Everything that matched before still matches; a lone letter in a multi-word query has to start a word. Single-word queries, the ranking of in-order queries and the API are unchanged; `filter` still replaces the search.
+
 ## [1.2.1] - 2026-11-30
 
 ### Fixed

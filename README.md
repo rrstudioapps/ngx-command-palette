@@ -17,7 +17,7 @@ Unlike headless kits such as `@ngxpert/cmdk` / `@ngneat/cmdk`, it is a complete 
 ## Features
 
 - Opens with **⌘K / Ctrl+K** (configurable, multiple shortcuts allowed), closes with **Esc** or a click outside
-- **Fuzzy search** with highlighted matches, case and accent insensitive, smart ranking (word starts, consecutive letters)
+- **Fuzzy search** with highlighted matches, case and accent insensitive, smart ranking (word starts, consecutive letters). Several words match in any order and across label, keywords and description (`sisal tracking` finds "Tracking — SISAL")
 - Commands grouped in **sections**, with optional **icon**, **description**, **shortcut hint** and extra **keywords**
 - Each command either **navigates to a route** or **runs a function**; optionally **built from your router configuration**
 - Optional **Recent** section, stored in `localStorage`
@@ -296,7 +296,9 @@ For very large catalogs, also consider [sub-palettes](#sub-palettes) or an async
 
 ### Custom search
 
-By default commands are matched with the built-in fuzzy search (label, keywords, description). Pass `filter`
+By default commands are matched with the built-in fuzzy search (label, keywords, description). With several words,
+each word must be found, in any order and in whatever field it fits (a word can come from the label and another from a
+keyword); a single letter has to start a word. Pass `filter`
 to decide what matches and how results are ranked. Return `null` to hide a command; a higher `score` ranks first,
 and `indices` are the label characters to highlight:
 

@@ -682,6 +682,23 @@ describe('CommandPaletteService', () => {
       service.setQuery('settings');
       expect(service.sections()[0].items.map((i) => i.command.id)).toContain('c');
     });
+
+    it('finds a command by several words in any order, also across label and keywords', () => {
+      const service = setup();
+      service.register([
+        { id: 's', label: 'Applications — SISAL — Tracking', keywords: ['app', 'log'], run: noop },
+        { id: 'o', label: 'Other', keywords: ['app'], run: noop },
+      ]);
+      const ids = () => service.sections().flatMap((s) => s.items.map((i) => i.command.id));
+      service.open('applications sisal');
+      expect(ids()).toEqual(['s']);
+      service.setQuery('sisal applications');
+      expect(ids()).toEqual(['s']);
+      service.setQuery('app log tracking sisal');
+      expect(ids()).toEqual(['s']);
+      service.setQuery('app log tracking nothing');
+      expect(ids()).toEqual([]);
+    });
   });
 
   describe('edge cases', () => {
