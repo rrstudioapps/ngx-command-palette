@@ -207,8 +207,11 @@ function strongEnough(match: FuzzyMatch | null, length: number): match is FuzzyM
   return !!match && length > 0 && match.score / length >= MIN_SECONDARY_QUALITY;
 }
 
+/** The fields the search looks at. */
+type Searchable = Pick<Command, 'label' | 'keywords' | 'description'>;
+
 /** Best match of an already folded query in one field set: label, keywords and description. */
-function matchFields(q: string, command: Command): FuzzyMatch | null {
+function matchFields(q: string, command: Searchable): FuzzyMatch | null {
   const label = matchFolded(q, command.label);
   let best: FuzzyMatch | null = label;
   for (const keyword of command.keywords ?? []) {
@@ -231,7 +234,7 @@ function matchFields(q: string, command: Command): FuzzyMatch | null {
  * a keyword or the description). The score is the sum of the words' scores; `indices` are the
  * label characters found by the words.
  */
-function matchTerms(terms: readonly string[], command: Command): FuzzyMatch | null {
+function matchTerms(terms: readonly string[], command: Searchable): FuzzyMatch | null {
   let score = 0;
   const found = new Set<number>();
   for (const term of terms) {
@@ -255,9 +258,21 @@ function matchTerms(terms: readonly string[], command: Command): FuzzyMatch | nu
  * still applies, and the better of the two wins.
  */
 export function matchCommand(query: string, command: Command): FuzzyMatch | null {
+  return matchSearchable(query, command);
+}
+
+function matchSearchable(query: string, command: Searchable): FuzzyMatch | null {
   const whole = matchFields(foldQuery(query), command);
   const terms = query.split(/\s+/).filter(Boolean);
   if (terms.length < 2) return whole;
   const byTerms = matchTerms(terms, command);
   return byTerms && (!whole || byTerms.score > whole.score) ? byTerms : whole;
+}
+
+/**
+ * Matches a label only, with the same rules as `matchCommand` (several words in any order). The
+ * service uses it to highlight the results that a provider returns.
+ */
+export function matchLabel(query: string, label: string): FuzzyMatch | null {
+  return matchSearchable(query, { label });
 }

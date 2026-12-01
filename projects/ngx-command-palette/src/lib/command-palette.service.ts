@@ -35,7 +35,7 @@ import {
   type CommandPaletteRecentOptions,
   type CommandPrefix,
 } from './config';
-import { fuzzyMatch, highlightSegments } from './fuzzy';
+import { highlightSegments, matchLabel } from './fuzzy';
 import { matchesShortcut, tryParseShortcut, type ParsedShortcut } from './shortcut';
 import { routeCommands } from './route-commands';
 import { RecentStore, type RecentEntry } from './recent-store';
@@ -495,7 +495,7 @@ export class CommandPaletteService {
       const items = uniqueById(state.items)
         .filter((command) => !isHidden(command))
         .map((command) => {
-          const match = query ? fuzzyMatch(query, command.label) : null;
+          const match = query ? matchLabel(query, command.label) : null;
           return toResult(
             command,
             `p:${provider.id}:${command.id}`,

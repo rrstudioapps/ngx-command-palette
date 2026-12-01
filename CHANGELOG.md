@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.3.1] - 2026-12-01
+
+### Fixed
+
+- The results of an async provider now highlight the words of a multi-word query found in any order (`settings open` highlights "Open settings"). Before, they were shown without highlighting unless the words were in the label's order.
+
 ## [1.3.0] - 2026-12-01
 
 ### Changed

@@ -327,6 +327,21 @@ describe('CommandPaletteService', () => {
       await vi.advanceTimersByTimeAsync(100);
       expect(labels(service)).toEqual([['Remote', ['Visible']]]);
     });
+
+    it('highlights the words of a provider result found in any order', async () => {
+      vi.useFakeTimers();
+      const service = setup();
+      service.registerProvider({
+        id: 'p',
+        group: 'Remote',
+        search: async () => [{ id: 'r1', label: 'Open settings', route: '/1' }] as Command[],
+      });
+      service.open('settings open');
+      await vi.advanceTimersByTimeAsync(100);
+      const [item] = service.sections().flatMap((s) => s.items);
+      expect(item.command.label).toBe('Open settings');
+      expect(item.indices).toEqual([0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12]);
+    });
   });
 
   describe('sub-palettes', () => {
