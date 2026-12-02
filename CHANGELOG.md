@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.3.2] - 2026-12-02
+
+### Fixed
+
+- The links to `CONTRIBUTING.md`, `LICENSE`, `llms.txt` and the cmdk migration guide in the README are absolute now: npm resolved the relative ones against the package folder and they gave a 404 on the npm page. CI checks that the README has no relative links.
+
 ## [1.3.1] - 2026-12-01
 
 ### Fixed

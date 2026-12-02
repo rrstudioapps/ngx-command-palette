@@ -4,13 +4,13 @@ An accessible **⌘K / Ctrl+K command palette for Angular**, built the Angular w
 
 [![CI](https://github.com/rrstudioapps/ngx-command-palette/actions/workflows/ci.yml/badge.svg)](https://github.com/rrstudioapps/ngx-command-palette/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@rrstudioapps/ngx-command-palette)](https://www.npmjs.com/package/@rrstudioapps/ngx-command-palette)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/rrstudioapps/ngx-command-palette/blob/main/LICENSE)
 
 **[Live demo →](https://rrstudio.app/command-palette/)**
 
-Unlike headless kits such as `@ngxpert/cmdk` / `@ngneat/cmdk`, it is a complete palette: register commands as plain objects and drop one `<rr-command-palette />` in your app; the dialog, the shortcut, fuzzy search, async results and accessibility are built in. Coming from cmdk? See the [migration guide](docs/migrating-from-cmdk.md).
+Unlike headless kits such as `@ngxpert/cmdk` / `@ngneat/cmdk`, it is a complete palette: register commands as plain objects and drop one `<rr-command-palette />` in your app; the dialog, the shortcut, fuzzy search, async results and accessibility are built in. Coming from cmdk? See the [migration guide](https://github.com/rrstudioapps/ngx-command-palette/blob/main/docs/migrating-from-cmdk.md).
 
-**Using an AI coding assistant?** Point it to [`llms.txt`](llms.txt): the whole API and setup in one compact file (also shipped in the npm package).
+**Using an AI coding assistant?** Point it to [`llms.txt`](https://github.com/rrstudioapps/ngx-command-palette/blob/main/llms.txt): the whole API and setup in one compact file (also shipped in the npm package).
 
 ![ngx-command-palette demo: fuzzy search, sub-palettes, theme switch and async customer search](https://raw.githubusercontent.com/rrstudioapps/ngx-command-palette/main/docs/demo.gif)
 
@@ -692,11 +692,11 @@ npm run e2e:cross                   # Firefox, touch phone and 200% / 400% zoom 
 npm run build:lib && npm run e2e:ssr   # server-side rendering of the built library in plain Node
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/rrstudioapps/ngx-command-palette/blob/main/CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 rrstudio
+[MIT](https://github.com/rrstudioapps/ngx-command-palette/blob/main/LICENSE) © 2026 rrstudio
 
 ## Also by rrstudio
 
