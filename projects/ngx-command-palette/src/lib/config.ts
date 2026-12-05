@@ -18,7 +18,7 @@ export type CommandPaletteTheme = 'light' | 'dark' | 'auto';
 export type CommandPalettePosition = 'top' | 'center';
 
 /** Why the palette closed, as passed to `onClose`. */
-export type CommandPaletteCloseReason = 'escape' | 'overlay' | 'run' | 'toggle' | 'api';
+export type CommandPaletteCloseReason = 'escape' | 'overlay' | 'run' | 'toggle' | 'api' | 'back';
 
 /** How a route shows up in the palette (see the `routes` option and `Route.data.commandPalette`). */
 export interface CommandPaletteRouteInfo {
@@ -154,6 +154,14 @@ export interface CommandPaletteConfig {
    * Commands that open a sub-palette or ask for a value never close it. Default: `true`.
    */
   readonly closeOnSelect: boolean;
+  /**
+   * Makes the browser back button (and the Android back gesture) close the palette instead of leaving
+   * the page. Opening adds a history entry with the same URL; going back removes it and closes the
+   * palette with the reason `'back'`. Closing it any other way removes the entry too, so no extra
+   * step is left in the history; after a command that navigates, the entry is skipped automatically
+   * when going back. Default: `false`.
+   */
+  readonly closeOnBack: boolean;
   /** Called after the palette opened (not when `open()` is called while it is already open). */
   readonly onOpen?: () => void;
   /** Called after the palette closed, with the reason. */
@@ -262,6 +270,7 @@ export const DEFAULT_COMMAND_PALETTE_CONFIG: CommandPaletteConfig = {
   shortcutEnabled: true,
   shortcutPreventDefault: true,
   closeOnSelect: true,
+  closeOnBack: false,
   restoreFocus: true,
   position: 'top',
   sectionOrder: [],

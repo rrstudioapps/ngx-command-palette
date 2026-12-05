@@ -143,6 +143,7 @@ Exports: `provideCommandPalette`, `CommandPaletteComponent` (`<rr-command-palett
 | `routes` | `false` | `true` or `{ group?, filter?, describe? }`: router config → commands. |
 | `recent` | `{ max: 5, storageKey: 'rr-cp:recent' }` | `{ max?, storageKey?, rank?, storage?, enabled? } \| false`. localStorage by default, memory during SSR. |
 | `closeOnSelect` | `true` | |
+| `closeOnBack` | `false` | Back button / Android back gesture closes the palette (history entry with the same URL); `onClose` reason `'back'`. |
 | `restoreFocus` | `true` | `boolean \| () => HTMLElement \| null`. |
 | `onOpen`, `onClose(reason)`, `onRun(command)` | none | Callbacks; errors are caught and logged. |
 | `sectionOrder` | `[]` | Section ids (`pinned`, `recent`, `g:<group>`, `p:<provider id>`) or group names. |

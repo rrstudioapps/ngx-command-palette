@@ -1,6 +1,6 @@
 {
   "name": "@rrstudioapps/ngx-command-palette",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "Accessible ⌘K / Ctrl+K command palette for Angular: fuzzy search, sections, recents, async providers. Standalone, signals, zoneless, no dependencies besides Angular.",
   "keywords": [
     "angular",

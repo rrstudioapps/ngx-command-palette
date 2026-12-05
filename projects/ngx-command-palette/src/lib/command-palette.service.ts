@@ -57,6 +57,17 @@ interface PendingRequest {
   subscription?: { unsubscribe(): void };
 }
 
+/** Key of the history state entry added by `closeOnBack`. */
+const HISTORY_KEY = 'rrCommandPalette';
+/** How long a command has to navigate before the entry left by `closeOnBack` is removed. */
+const SKIP_DELAY_MS = 400;
+
+function historyMark(document: Document): string | undefined {
+  const state = document.defaultView?.history?.state as Record<string, unknown> | null | undefined;
+  const mark = state?.[HISTORY_KEY];
+  return typeof mark === 'string' ? mark : undefined;
+}
+
 export const RECENT_SECTION_ID = 'recent';
 export const PINNED_SECTION_ID = 'pinned';
 
@@ -70,6 +81,7 @@ export class CommandPaletteService {
   private readonly router = inject(Router, { optional: true });
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** The texts in use (see the `labels` option); follows a function or signal given there. */
   readonly labels = computed(() => currentLabels(this.config));
@@ -209,6 +221,51 @@ export class CommandPaletteService {
     return false;
   }
 
+  /** Whether the palette added a history entry that is still on top (`closeOnBack`). */
+  private historyEntry = false;
+  private backListening = false;
+
+  /** `closeOnBack`: back with the palette open closes it; back onto an entry left behind skips it. */
+  private readonly onPopState = (): void => {
+    if (this._isOpen() && this.historyEntry) {
+      this.historyEntry = false;
+      this.closeWith('back');
+    } else if (historyMark(this.document) !== undefined) {
+      // An entry left by a closed palette has the same URL as the one below: skip it
+      this.document.defaultView?.history.back();
+    }
+  };
+
+  private pushHistoryEntry(): void {
+    const win = this.document.defaultView;
+    if (!this.config.closeOnBack || !win?.history) return;
+    if (!this.backListening) {
+      win.addEventListener('popstate', this.onPopState);
+      this.backListening = true;
+      this.destroyRef.onDestroy(() => win.removeEventListener('popstate', this.onPopState));
+    }
+    win.history.pushState({ ...(win.history.state as object), [HISTORY_KEY]: 'open' }, '');
+    this.historyEntry = true;
+  }
+
+  /** Removes the entry added when opening, unless the back button already did. */
+  private dropHistoryEntry(reason: CommandPaletteCloseReason): void {
+    if (!this.historyEntry) return;
+    this.historyEntry = false;
+    const history = this.document.defaultView?.history;
+    if (!history || historyMark(this.document) !== 'open') return;
+    if (reason !== 'run') {
+      history.back();
+      return;
+    }
+    // A command may navigate right after closing and push its own entry on top of ours: mark ours to
+    // be skipped, and remove it if nothing navigated
+    history.replaceState({ ...(history.state as object), [HISTORY_KEY]: 'skip' }, '');
+    setTimeout(() => {
+      if (historyMark(this.document) === 'skip') history.back();
+    }, SKIP_DELAY_MS);
+  }
+
   /** Opens the palette, optionally with an initial query. */
   open(query = ''): void {
     const wasOpen = this._isOpen();
@@ -223,6 +280,7 @@ export class CommandPaletteService {
           : null;
     }
     this.refreshRoutes();
+    if (!wasOpen) this.pushHistoryEntry();
     this._isOpen.set(true);
     this.pathIds.set([]);
     this.promptCommand.set(null);
@@ -283,6 +341,7 @@ export class CommandPaletteService {
     const previous = this.returnFocus;
     this.returnFocus = null;
     this.restoreFocus(previous);
+    this.dropHistoryEntry(reason);
     safeCall('onClose', this.config.onClose, reason);
   }
 

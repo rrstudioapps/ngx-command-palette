@@ -28,6 +28,7 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
     provideCommandPalette({
+      closeOnBack: true,
       shortcut: ['mod+k', '/'],
       recent: { max: 4, storageKey: 'rr-cp-demo:recent' },
       debounceMs: 150,

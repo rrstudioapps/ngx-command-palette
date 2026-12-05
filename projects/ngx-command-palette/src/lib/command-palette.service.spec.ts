@@ -1729,4 +1729,73 @@ describe('CommandPaletteService', () => {
       }).not.toThrow();
     });
   });
+
+  describe('closeOnBack', () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30));
+    afterEach(() => vi.restoreAllMocks());
+
+    it('is off by default: the history is not touched', () => {
+      const service = setup();
+      const push = vi.spyOn(history, 'pushState');
+      const back = vi.spyOn(history, 'back');
+      service.open();
+      service.close();
+      expect(push).not.toHaveBeenCalled();
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('back closes the palette with the reason back and leaves the page where it was', async () => {
+      const onClose = vi.fn();
+      const service = setup({ closeOnBack: true, onClose });
+      const length = history.length;
+      const url = location.href;
+      service.open();
+      expect(history.length).toBe(length + 1);
+      history.back();
+      await tick();
+      expect(service.isOpen()).toBe(false);
+      expect(onClose).toHaveBeenCalledWith('back');
+      expect(location.href).toBe(url);
+    });
+
+    it('closing another way removes the entry it added, once', async () => {
+      const service = setup({ closeOnBack: true });
+      service.open();
+      service.open('again');
+      const back = vi.spyOn(history, 'back');
+      service.closeWith('escape');
+      service.close();
+      expect(back).toHaveBeenCalledTimes(1);
+      await tick();
+    });
+
+    it('a command that navigates leaves the entry marked, and going back skips it', async () => {
+      const service = setup({ closeOnBack: true });
+      service.open();
+      await service.execute({
+        id: 'go',
+        label: 'Go',
+        run: () => history.pushState({}, '', '#elsewhere'),
+      });
+      expect(location.hash).toBe('#elsewhere');
+      const back = vi.spyOn(history, 'back');
+      history.back();
+      await tick();
+      // landed on the skipped entry, which goes back once more by itself
+      expect(back).toHaveBeenCalledTimes(2);
+      await tick();
+      expect(location.hash).toBe('');
+    });
+
+    it('a command that does not navigate removes the entry after a moment', async () => {
+      const service = setup({ closeOnBack: true });
+      service.open();
+      const back = vi.spyOn(history, 'back');
+      await service.execute({ id: 'x', label: 'X', run: () => undefined });
+      expect(back).not.toHaveBeenCalled();
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      expect(back).toHaveBeenCalledTimes(1);
+      await tick();
+    });
+  });
 });
