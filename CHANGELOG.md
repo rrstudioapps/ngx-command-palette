@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.4.0] - 2026-12-05
+
+### Added
+
+- `closeOnBack` option: the browser back button (and the Android back gesture) closes the palette instead of leaving the page. Opening adds a history entry with the same URL; closing the palette another way removes it, and after a command that navigates it is skipped automatically. Off by default.
+- `onClose` reason `'back'`.
+
 ## [1.3.2] - 2026-12-02
 
 ### Fixed
