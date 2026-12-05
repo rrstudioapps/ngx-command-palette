@@ -129,7 +129,8 @@ export class CommandPaletteComponent {
   protected readonly status = computed(() => {
     if (this.service.loading()) return this.labels().loading;
     const count = this.items().length;
-    if (count === 0) return this.labels().empty;
+    const failed = this.service.failed();
+    if (count === 0) return failed ? this.labels().error : this.labels().empty;
     const path = this.service.path();
     const prompt = this.service.prompt();
     // Replacement functions: a `$` in a label must not be read as a replacement pattern
@@ -142,9 +143,10 @@ export class CommandPaletteComponent {
       : count === 1
         ? (resultsOne ?? results)
         : results;
-    return template
+    const text = template
       .replace('{name}', () => path[path.length - 1]?.label ?? '')
       .replace('{count}', () => String(count));
+    return failed ? `${text} ${this.labels().error}` : text;
   });
   /** Sub-palettes opened plus, last, the command waiting for a value. Shown as the path above the search. */
   protected readonly crumbs = computed<readonly Command[]>(() => {

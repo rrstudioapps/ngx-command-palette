@@ -170,6 +170,15 @@ export class CommandPaletteService {
   /** True while at least one async provider is waiting for results. */
   readonly loading = computed(() => [...this.providerState().values()].some((s) => s.loading));
 
+  /** True when an async provider failed for the current search and none is still loading. */
+  readonly failed = computed(
+    () =>
+      !this.loading() &&
+      !this.path().length &&
+      !this.promptCommand() &&
+      [...this.providerState().values()].some((s) => s.error !== undefined),
+  );
+
   /** The search mode (see the `prefixes` option) the current search starts with, if any. */
   readonly activePrefix: Signal<CommandPrefix | null> = computed(
     () => this.parseQuery(this._query()).prefix,
@@ -635,19 +644,25 @@ export class CommandPaletteService {
       const done = (state: ProviderState) => {
         if (!controller.signal.aborted && this.pending.get(provider.id) === request) {
           this.setProviderState(provider.id, state);
+          if (state.error !== undefined) {
+            console.error(
+              `ngx-command-palette: the search of provider "${provider.id}" failed`,
+              state.error,
+            );
+          }
         }
       };
       let result: ReturnType<CommandProvider['search']>;
       try {
         result = provider.search(query, controller.signal);
       } catch (error) {
-        done({ items: [], loading: false, error });
+        done({ items: [], loading: false, error: error ?? true });
         return;
       }
       if (isSubscribable(result)) {
         request.subscription = result.subscribe({
           next: (items) => done({ items, loading: false }),
-          error: (error) => done({ items: [], loading: false, error }),
+          error: (error) => done({ items: [], loading: false, error: error ?? true }),
           complete: () => {
             const state = this.providerState().get(provider.id);
             if (state?.loading) done({ items: state.items, loading: false });
@@ -656,7 +671,7 @@ export class CommandPaletteService {
       } else {
         Promise.resolve(result).then(
           (items) => done({ items, loading: false }),
-          (error: unknown) => done({ items: [], loading: false, error }),
+          (error: unknown) => done({ items: [], loading: false, error: error ?? true }),
         );
       }
     }, provider.debounceMs ?? this.config.debounceMs);

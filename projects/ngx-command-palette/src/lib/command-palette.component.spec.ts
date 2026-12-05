@@ -1079,4 +1079,56 @@ describe('CommandPaletteComponent', () => {
       expect(document.activeElement).toBe(input());
     });
   });
+
+  describe('async provider errors', () => {
+    async function create(search: (query: string) => Promise<never[]>) {
+      localStorage.clear();
+      TestBed.configureTestingModule({
+        providers: [provideRouter([]), provideCommandPalette({ recent: false, debounceMs: 0 })],
+      });
+      service = TestBed.inject(CommandPaletteService);
+      service.register([{ id: 'a', label: 'Alpha', run: () => undefined }]);
+      service.registerProvider({ id: 'api', group: 'API', search });
+      fixture = TestBed.createComponent(Host);
+      await fixture.whenStable();
+      service.open();
+    }
+    async function type(query: string) {
+      service.setQuery(query);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await fixture.whenStable();
+    }
+    const text = (sel: string) => q(sel)?.textContent?.trim() ?? null;
+    const live = () => text('[aria-live]');
+
+    it('shows, announces and logs a failed search, then recovers', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const failure = new Error('offline');
+      await create((query) => (query === 'zz' ? Promise.reject(failure) : Promise.resolve([])));
+      await type('zz');
+      expect(text('.rr-cp-error')).toBe('Search failed.');
+      expect(q('.rr-cp-empty')).toBeNull();
+      expect(live()).toBe('Search failed.');
+      expect(log).toHaveBeenCalledWith(
+        'ngx-command-palette: the search of provider "api" failed',
+        failure,
+      );
+      await type('zzz');
+      expect(q('.rr-cp-error')).toBeNull();
+      expect(text('.rr-cp-empty')).toBe('No results found.');
+      log.mockRestore();
+    });
+
+    it('keeps the local results and announces both', async () => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      await create(() => {
+        throw new Error('sync');
+      });
+      await type('alp');
+      expect(options().length).toBe(1);
+      expect(text('.rr-cp-error')).toBe('Search failed.');
+      expect(live()).toMatch(/^1 .+ Search failed\.$/);
+      log.mockRestore();
+    });
+  });
 });

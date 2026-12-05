@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.5.0] - 2026-12-06
+
+### Added
+
+- A failed async search is no longer silent (it looked like "No results found."): the palette shows and announces the new `labels.error` ("Search failed."), logs the error with `console.error`, and `CommandPaletteService.failed` is `true`. Local results stay usable.
+- README recipes for searching an API and handling errors, switching language at runtime and testing your commands.
+
 ## [1.4.0] - 2026-12-05
 
 ### Added

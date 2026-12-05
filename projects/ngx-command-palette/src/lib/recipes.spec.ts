@@ -154,4 +154,27 @@ describe('README recipes', () => {
     isAdmin.set(true);
     expect(service.sections()[0].items).toHaveLength(1);
   });
+
+  it('testing your commands: sections() lists what a component registered', () => {
+    @Component({ template: '' })
+    class InvoicePage {
+      readonly invoice = input.required<{ number: string }>();
+      constructor() {
+        injectCommands(
+          computed<Command[]>(() => [
+            { id: 'invoice.send', label: `Send ${this.invoice().number}`, run: () => undefined },
+          ]),
+        );
+      }
+    }
+    TestBed.configureTestingModule({ providers: [provideCommandPalette()] });
+    const palette = TestBed.inject(CommandPaletteService);
+    const fixture = TestBed.createComponent(InvoicePage);
+    fixture.componentRef.setInput('invoice', { number: 'INV-7' });
+    fixture.detectChanges();
+
+    palette.setQuery('send');
+    const labels = palette.sections().flatMap((s) => s.items.map((i) => i.command.label));
+    expect(labels).toContain('Send INV-7');
+  });
 });

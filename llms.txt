@@ -103,6 +103,8 @@ Ask for a value: `{ id: 'user', label: 'Go to user', prompt: 'User id…', run: 
 Global hotkey for one command: `{ id: 'save', label: 'Save', hotkey: 'mod+s', run: save }`.
 Hide by permission: `hidden: () => !auth.isAdmin()`. Pin on top: `pinned: true`.
 VS Code-style modes: `provideCommandPalette({ prefixes: [{ prefix: '>', kind: 'action' }, { prefix: '#', groups: ['Customers'] }] })`.
+A provider whose `search` throws, rejects or errors shows and announces `labels.error` ('Search failed.') and logs it; `fetch` does not reject on HTTP errors, so check `response.ok` and throw.
+
 Translate texts: `provideCommandPalette({ labels: { placeholder: 'Cerca…', empty: 'Nessun risultato' } })` (or a function returning labels, re-read on change).
 
 ## API
@@ -157,7 +159,7 @@ Exports: `provideCommandPalette`, `CommandPaletteComponent` (`<rr-command-palett
 
 ### CommandPaletteService
 
-Signals: `isOpen`, `query`, `loading`, `commands`, `sections`, `path`. Methods: `open(query?)`, `close()`, `toggle()`, `setQuery(q)`, `back(levels?)`, `register(commands | signal, destroyRef?)` (returns an unregister function), `registerProvider(provider, destroyRef?)`, `execute(command)`, `clearRecent()`.
+Signals: `isOpen`, `query`, `loading`, `failed`, `commands`, `sections`, `path`. Methods: `open(query?)`, `close()`, `toggle()`, `setQuery(q)`, `back(levels?)`, `register(commands | signal, destroyRef?)` (returns an unregister function), `registerProvider(provider, destroyRef?)`, `execute(command)`, `clearRecent()`.
 
 ### CommandProvider
 

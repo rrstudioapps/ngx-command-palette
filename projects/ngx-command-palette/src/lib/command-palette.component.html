@@ -165,7 +165,7 @@
         }
       </div>
 
-      @if (items().length === 0) {
+      @if (items().length === 0 && !service.failed()) {
         <div class="rr-cp-empty">
           @if (service.loading()) {
             {{ labels().loading }}
@@ -178,6 +178,10 @@
             {{ labels().empty }}
           }
         </div>
+      }
+
+      @if (service.failed()) {
+        <div class="rr-cp-error">{{ labels().error }}</div>
       }
 
       @if (prefixHints(); as hints) {

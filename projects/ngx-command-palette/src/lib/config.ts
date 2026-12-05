@@ -49,6 +49,8 @@ export interface CommandPaletteLabels {
   readonly listbox: string;
   readonly empty: string;
   readonly loading: string;
+  /** An async provider failed. Shown below the results and announced. */
+  readonly error: string;
   readonly recent: string;
   readonly pinned: string;
   /** Section of the commands built from the routes (see the `routes` option). */
@@ -249,6 +251,7 @@ export const DEFAULT_COMMAND_PALETTE_LABELS: CommandPaletteLabels = {
   listbox: 'Commands',
   empty: 'No results found.',
   loading: 'Loading…',
+  error: 'Search failed.',
   recent: 'Recent',
   pinned: 'Pinned',
   routesGroup: 'Pages',
