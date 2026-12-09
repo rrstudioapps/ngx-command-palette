@@ -3,11 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [1.5.1] - 2026-12-09
 
 ### Changed
 
 - The npm package homepage now points to the live demo and docs at https://rrstudio.app/command-palette/ (the repository link is unchanged).
+- Updated dev dependencies (`cross-spawn`, `minimatch`) after `npm audit`; no runtime changes.
 
 ## [1.5.0] - 2026-12-06
 
