@@ -17,7 +17,7 @@
   ],
   "license": "MIT",
   "author": "rrstudio (https://github.com/rrstudioapps)",
-  "homepage": "https://github.com/rrstudioapps/ngx-command-palette#readme",
+  "homepage": "https://rrstudio.app/command-palette/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rrstudioapps/ngx-command-palette.git",

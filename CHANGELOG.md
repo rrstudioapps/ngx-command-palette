@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+
+- The npm package homepage now points to the live demo and docs at https://rrstudio.app/command-palette/ (the repository link is unchanged).
+
 ## [1.5.0] - 2026-12-06
 
 ### Added
