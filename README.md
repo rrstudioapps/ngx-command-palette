@@ -771,6 +771,13 @@ npm run build:lib && npm run e2e:ssr   # server-side rendering of the built libr
 
 See [CONTRIBUTING.md](https://github.com/rrstudioapps/ngx-command-palette/blob/main/CONTRIBUTING.md).
 
+## Used in
+
+Two open source (MIT) Angular admin templates use it for their global search, with role-based pages, create actions and an async customer search. Open a demo and press ⌘K / Ctrl+K:
+
+- **Providentia**, SaaS analytics dashboard: [live demo](https://rrstudio.app/providentia/overview) · [source](https://github.com/rrstudioapps/providentia)
+- **Emporia**, e-commerce admin: [live demo](https://rrstudio.app/emporia/overview) · [source](https://github.com/rrstudioapps/emporia)
+
 ## License
 
 [MIT](https://github.com/rrstudioapps/ngx-command-palette/blob/main/LICENSE) © 2026 rrstudio
