@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+
+- A command with a string `route` now applies `navigationExtras.queryParams` and `fragment` (they were ignored, because `Router.navigateByUrl` does not read them). They are merged into the URL; a `null` query param removes it, as with `router.navigate`.
+
 ## [1.5.1] - 2026-12-09
 
 ### Changed

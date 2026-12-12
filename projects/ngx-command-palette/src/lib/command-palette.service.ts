@@ -15,7 +15,7 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationExtras, Params, Router, UrlTree } from '@angular/router';
 
 import type {
   Command,
@@ -460,12 +460,32 @@ export class CommandPaletteService {
       if (!this.router) throw new Error('ngx-command-palette: route commands need provideRouter()');
       const { route, navigationExtras } = command;
       await (typeof route === 'string'
-        ? this.router.navigateByUrl(route, navigationExtras)
+        ? this.router.navigateByUrl(this.urlWithExtras(route, navigationExtras), navigationExtras)
         : this.router.navigate(route as unknown[], navigationExtras));
     } else {
       await command.run(value === undefined ? { query } : { query, value });
     }
     safeCall('onRun', this.config.onRun, command);
+  }
+
+  /**
+   * `navigateByUrl` ignores `queryParams` and `fragment` in the extras: merge them into the string route, so
+   * `route: '/users'` with `navigationExtras: { queryParams: { q } }` works like the array form. A `null` or
+   * `undefined` query param removes it, as with `router.navigate`.
+   */
+  private urlWithExtras(route: string, extras: NavigationExtras | undefined): string | UrlTree {
+    if (!extras || (extras.queryParams == null && extras.fragment === undefined)) return route;
+    const tree = this.router!.parseUrl(route);
+    if (extras.queryParams) {
+      const params: Params = { ...tree.queryParams };
+      for (const [key, value] of Object.entries(extras.queryParams)) {
+        if (value == null) delete params[key];
+        else params[key] = value;
+      }
+      tree.queryParams = params;
+    }
+    if (extras.fragment !== undefined) tree.fragment = extras.fragment;
+    return tree;
   }
 
   /** Removes all recents. */

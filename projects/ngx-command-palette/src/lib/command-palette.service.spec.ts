@@ -3,7 +3,7 @@
 
 import { Component, DOCUMENT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, UrlTree, provideRouter } from '@angular/router';
 
 import type { Command, CommandProvider } from './command.model';
 import {
@@ -139,6 +139,22 @@ describe('CommandPaletteService', () => {
     });
     expect(byUrl).toHaveBeenCalledWith('/a?x=1', undefined);
     expect(nav).toHaveBeenCalledWith(['/b', 2], { fragment: 'top' });
+  });
+
+  it('merges queryParams and fragment from navigationExtras into a string route', async () => {
+    const service = setup();
+    const router = TestBed.inject(Router);
+    const byUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const extras = { queryParams: { q: 'a@b.test', x: null }, fragment: 'top', replaceUrl: true };
+    await service.execute({
+      id: 'a',
+      label: 'A',
+      route: '/users?x=1&y=2',
+      navigationExtras: extras,
+    });
+    const [url, passed] = byUrl.mock.calls[0];
+    expect(router.serializeUrl(url as UrlTree)).toBe('/users?y=2&q=a@b.test#top');
+    expect(passed).toBe(extras);
   });
 
   it('does not execute disabled commands', async () => {
